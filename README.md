@@ -3,6 +3,7 @@
 [![Publish Docker Image](https://github.com/heyvaldemar/jmx-exporter-docker/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/heyvaldemar/jmx-exporter-docker/actions/workflows/publish.yml)
 [![Docker Pulls](https://img.shields.io/docker/pulls/heyvaldemar/jmx-exporter.svg)](https://hub.docker.com/r/heyvaldemar/jmx-exporter)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/heyvaldemar/jmx-exporter-docker/badge)](https://scorecard.dev/viewer/?uri=github.com/heyvaldemar/jmx-exporter-docker)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17384/badge)](https://www.bestpractices.dev/projects/17384)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Prometheus's [JMX exporter](https://github.com/prometheus/jmx_exporter), the sidecar Bitnami's Kafka, Tomcat, SonarQube, Dremio and JanusGraph charts run beside a Java server to turn its MBeans into metrics. Built from source, rebuilt every week, signed, and laid out like `bitnami/jmx-exporter`, so those charts run it unchanged.
