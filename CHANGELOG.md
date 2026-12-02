@@ -9,6 +9,14 @@ image and the pipeline that builds it.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-02
+
+### Added
+
+- SPDX and CycloneDX SBOMs for each architecture, and an OpenVEX document for each architecture and for the index, attached to every published image as cosign attestations signed by the publish workflow's identity. The VEX starts honest: every finding nobody has reviewed is `under_investigation`; `vex/decisions.json` holds the reviews. The same as heyvaldemar/aws-kubectl-docker 2.3.3.
+- `scripts/verify-release.sh`, the README's verification commands as a script, and a test that fails when the README and the script disagree. A rehearsal workflow runs the SBOM and VEX steps on a copy of the published image on every pull request that changes them.
+- No image, tag or contract changes: the attestations are added beside the signature after the tags are named, and a failure to attach them fails the job without moving a tag. Each architecture's image also gets its own signature.
+
 ### Security
 
 - **`debian:trixie-slim` was rebuilt upstream**; the pin moved from `sha256:a72b4433de1c…` to `sha256:8aa5a7bf5a19…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
@@ -55,7 +63,8 @@ image and the pipeline that builds it.
 - **Every digest signed** with cosign, keyless, and every tag's signature verified after signing; SBOM, SLSA provenance and a GitHub build attestation; Trivy on the published image; CVE counts against the images it replaces after every publish.
 - **Every test shown the breaks it exists for**: sixteen planted violations in `tests/plants.tsv`, run in CI before anything is published.
 
-[Unreleased]: https://github.com/heyvaldemar/jmx-exporter-docker/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/heyvaldemar/jmx-exporter-docker/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/heyvaldemar/jmx-exporter-docker/releases/tag/v1.0.4
 [1.0.3]: https://github.com/heyvaldemar/jmx-exporter-docker/releases/tag/v1.0.3
 [1.0.2]: https://github.com/heyvaldemar/jmx-exporter-docker/releases/tag/v1.0.2
 [1.0.1]: https://github.com/heyvaldemar/jmx-exporter-docker/releases/tag/v1.0.1
