@@ -589,7 +589,7 @@ jobs:
   dockerhub-description:
     name: Sync Docker Hub description
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, provenance-verify]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     timeout-minutes: 5
     permissions: {}
@@ -603,5 +603,5 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.IMAGE_NAME }}
-          short-description: "Prometheus's JMX exporter, built from source, rebuilt weekly, signed. A drop-in for bitnami/jmx-exporter."
+          short-description: "JMX exporter from source; bitnami/jmx-exporter drop-in. Rebuilt weekly. Signed, SBOM, VEX, SLSA L3."
           readme-filepath: ./README.md
