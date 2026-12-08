@@ -104,11 +104,11 @@ Each test is shown the breaks it exists for (`tests/plants.tsv`, sixteen of them
 - jmx_exporter's licence and NOTICE are in `/opt/bitnami/jmx-exporter/licenses`. The `Dockerfile` and the scripts here are MIT; jmx_exporter is Apache-2.0; OpenJDK is Debian's package, GPL-2.0 with the Classpath Exception.
 - Every published digest is signed with cosign, keyless, by this repository's workflow. A tag never names an unsigned image: the build pushes by digest with no tag, the image is signed, then attested, its signature is checked on Docker Hub, and only then do the tags point at it; a run that cannot sign names nothing. Afterwards every tag is read back from Docker Hub, and the run fails if the digest it names has no signature that verifies as this workflow. Before anything is published, a `signing` job runs the same steps on a local registry with each failure planted (the attestation failing, signing failing or silently skipped, so that no tag is created and `latest` stays on the earlier signed image, a tag moved to an image this workflow did not sign). BuildKit attaches an SPDX SBOM and SLSA provenance, an SPDX and a CycloneDX SBOM and an OpenVEX document are attached as signed attestations (see below), and build provenance is attested in [GitHub Attestations](https://github.com/heyvaldemar/jmx-exporter-docker/attestations).
 - Trivy scans every published image, Debian's packages and the libraries inside the jars, and reports critical and high fixable findings to the Security tab.
-- Every GitHub Action is pinned to a commit SHA, except the SLSA generator `release-assets.yml` calls by tag (`@v2.1.0`), because it verifies its own reference at run time and refuses a SHA.
+- Every GitHub Action is pinned to a commit SHA, except the SLSA generator that `release-assets.yml` and `publish.yml` call by tag (`@v2.1.0`), because it verifies its own reference at run time and refuses a SHA. `publish.yml` hands it the Docker Hub token, as it does `docker/login-action`: the generator needs to write the provenance next to the image.
 
 ### Verifying signatures, SBOMs and the VEX
 
-Everything below runs on a machine that has nothing from this repository. Install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), [grype](https://github.com/anchore/grype#installation) and `jq`. The commands are the ones [`scripts/verify-release.sh`](scripts/verify-release.sh) runs, and a test fails if this page and the script disagree. Images published before release 1.0.4 carry the signature but not the SBOM and VEX attestations; `cosign verify-attestation` finds nothing on them.
+Everything below runs on a machine that has nothing from this repository. Install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), [slsa-verifier](https://github.com/slsa-framework/slsa-verifier#installation), [grype](https://github.com/anchore/grype#installation) and `jq`. The commands are the ones [`scripts/verify-release.sh`](scripts/verify-release.sh) runs, and a test fails if this page and the script disagree. Images published before release 1.0.4 carry the signature but not the SBOM and VEX attestations; `cosign verify-attestation` finds nothing on them.
 
 Name the tag, and the three digests it points at:
 
@@ -116,6 +116,8 @@ Name the tag, and the three digests it points at:
 IMAGE=heyvaldemar/jmx-exporter
 TAG=1.7
 ISSUER=https://token.actions.githubusercontent.com
+SOURCE=github.com/heyvaldemar/jmx-exporter-docker
+BRANCH=main
 ID_REGEXP='^https://github.com/heyvaldemar/jmx-exporter-docker/.github/workflows/publish.yml@refs/(heads/main|tags/v.+)$'
 INDEX="$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{.Manifest.Digest}}')"
 AMD64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')"
@@ -140,6 +142,12 @@ done
 cosign verify-attestation "$IMAGE@$INDEX" --type openvex --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
 ```
 
+**The SLSA provenance.** It must tie each digest to this source repository and its `main` branch. The provenance is made by `slsa-github-generator` in a job of its own and attached to the digest as a signed attestation; `slsa-verifier` needs no GitHub login:
+
+```bash
+slsa-verifier verify-image "$IMAGE@$INDEX" --source-uri "$SOURCE" --source-branch "$BRANCH"
+```
+
 **The scanner, with and without the VEX.** The VEX is a file you can take out of the attestation (the newest, if a re-run attached more than one):
 
 ```bash
@@ -148,7 +156,7 @@ grype "$IMAGE@$AMD64"
 grype "$IMAGE@$AMD64" --vex vex.openvex.json
 ```
 
-The VEX is honest about what has been reviewed: a finding nobody has reviewed is `under_investigation`, and the VEX never says better ([`vex/decisions.json`](vex/decisions.json) holds only what a person decided and why). To read an SBOM, take `.predicate` out of the `spdxjson` or `cyclonedx` attestation the way the VEX is taken out above.
+**What the VEX says, and what it does not.** This image is Debian 13 slim with Debian's OpenJDK 21 and the exporter, and charts call both by name, so nothing in it can honestly be called out of the execute path, and **no finding is called `not_affected`**: that status needs a check that runs on every image, and this image has none. Each finding the scanner reports is `affected`, with the action that follows: no fix exists in Debian yet (the Monday rebuild takes it when it appears), a fix exists in Debian (the Monday rebuild installs it), or a fix exists in the exporter's own jar or one of its Maven dependencies (it moves when the pinned release or dependency does, by a pull request). None is left `under_investigation`. The rules are in [`vex/decisions.json`](vex/decisions.json), the generator is [`scripts/make-vex.py`](scripts/make-vex.py), and a test plants each rule it exists for. The VEX does not shorten the scanner's list; it says what is done about each finding. To read an SBOM, take `.predicate` out of the `spdxjson` or `cyclonedx` attestation the way the VEX is taken out above.
 
 ## Build it yourself
 

@@ -9,6 +9,15 @@ image and the pipeline that builds it.
 
 ## [Unreleased]
 
+### Added
+
+- **SLSA Build L3 provenance on every published digest.** After the build job has signed a line's index digest and attached the SBOMs and the VEX, `slsa-github-generator` (a reusable workflow GitHub runs in its own job, with its own identity, so the job that builds cannot reach the key that signs the provenance) attaches provenance to it as a signed attestation, and a job on a fresh runner with no login and no secret checks it with `slsa-verifier verify-image` for this repository and `main`. It runs after the tags are named: a failure moves no tag and fails the run. Images published before this release carry the signature, SBOMs and VEX but no provenance, and are not changed. `scripts/verify-release.sh` and the README give the command.
+- **A VEX with decisions.** `vex/decisions.json` holds three standing rules and `scripts/make-vex.py` applies them: every finding the scanner reports is `affected`, with the action that follows (no fix exists yet; a fix exists in the distribution, which the Monday rebuild installs; a fix exists in a component built from a pinned release, which moves with a pull request). Nothing is called `not_affected`: the exporter and Debian's Java runtime are part of what a chart runs, and no check that runs on every image shows a package out of reach. None is left `under_investigation` (a test plants every severity, fix state and package kind). Until now the VEX said `under_investigation` for all 185 findings of 7 December.
+
+### Changed
+
+- `scripts/verify-release.sh` verifies the provenance too (the rehearsal skips it, for a copy has none) and fails when a finding is left `under_investigation`.
+
 ### Security
 
 - **cosign moves from v2.6.1 to v2.6.6** wherever the pipeline installs it: the publish workflow, the signing and SBOM and VEX actions, and the rehearsal. v2.6.6 fixes two medium advisories about the old attestation format ([GHSA-vv3j-mww7-7h5p](https://github.com/sigstore/cosign/security/advisories/GHSA-vv3j-mww7-7h5p), [GHSA-m887-h3mp-ww97](https://github.com/sigstore/cosign/security/advisories/GHSA-m887-h3mp-ww97)). Still the v2 line: signatures stay tag-based on Docker Hub.
