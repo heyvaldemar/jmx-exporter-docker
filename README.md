@@ -4,9 +4,9 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/heyvaldemar/jmx-exporter.svg)](https://hub.docker.com/r/heyvaldemar/jmx-exporter)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/heyvaldemar/jmx-exporter-docker/badge)](https://scorecard.dev/viewer/?uri=github.com/heyvaldemar/jmx-exporter-docker)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17384/badge)](https://www.bestpractices.dev/projects/17384)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Licences: MIT, Apache-2.0](https://img.shields.io/badge/licences-MIT%20%7C%20Apache--2.0-blue.svg)](#supply-chain)
 
-Prometheus's [JMX exporter](https://github.com/prometheus/jmx_exporter), the sidecar Bitnami's Kafka, Tomcat, SonarQube, Dremio and JanusGraph charts run beside a Java server to turn its MBeans into metrics. Built from source, rebuilt every week, signed, and laid out like `bitnami/jmx-exporter`, so those charts run it unchanged.
+Prometheus's [JMX exporter](https://github.com/prometheus/jmx_exporter), the sidecar Bitnami's Kafka, Tomcat, SonarQube, Dremio and JanusGraph charts run beside a Java server to turn its MBeans into metrics. Built from source, rebuilt every week, signed, and laid out like `bitnami/jmx-exporter`, so those charts run it unchanged. Not affiliated with or endorsed by the Prometheus project or Broadcom (Bitnami).
 
 `bitnami/jmx-exporter` has published one tag since August 2025: `latest`, built on VMware Photon OS 5.0 with Bitnami's FIPS security settings in `JAVA_TOOL_OPTIONS`. The versioned Debian tags stopped at `1.4.0-debian-12-r0` on 2025-08-27 and live on, unmaintained, as `bitnamilegacy/jmx-exporter`, pulled 2.3 million times by 2026-11-12. Bitnami's last published Kafka chart, 32.4.3, still names that tag. The upstream project publishes jars, not an image, and none of the five charts lets you change the command it runs, so an image laid out like Bitnami's is the way off the frozen one short of a forked chart.
 
