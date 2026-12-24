@@ -9,6 +9,10 @@ image and the pipeline that builds it.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The links on the Docker Hub page work.** Docker Hub does not know this repository, so `LICENSE`, `SECURITY.md` and every other relative link of the README led to a 404 there. The publish workflow now sends them written out in full, and `tests/docker-hub-page.py` fails when a link leads nowhere or when the page would be longer than the 25,000 bytes Docker Hub keeps.
+
 ### Security
 
 - **`debian:trixie-slim` was rebuilt upstream**; the pin moved from `sha256:8aa5a7bf5a19…` to `sha256:353279db7fe2…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
