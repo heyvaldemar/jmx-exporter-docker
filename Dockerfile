@@ -83,7 +83,7 @@ COPY --from=build /out/checksums/ /
 # fix reaches this image the week Debian publishes it, the same way every
 # other package's does, and Trivy can see which Java it is.
 # ──────────────────────────────────────────────────────────────────────────────
-FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS final
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS final
 
 ARG TARGETARCH
 ARG JMX_EXPORTER=1.7.0:dc8a5741dc449e7a8a98bc153d702c456cf7b5f7
